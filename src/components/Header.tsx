@@ -22,7 +22,7 @@ export function Header() {
           <nav className="header-nav" aria-label="Navigation principale">
             {isCustomer && (
               <>
-                <NavLink to="/" end>Le menu</NavLink>
+                <NavLink to="/menu">Le menu</NavLink>
                 {user && <NavLink to="/orders">Mes commandes</NavLink>}
               </>
             )}
@@ -55,7 +55,7 @@ export function Header() {
 
       {isCustomer && (
         <nav className="tabbar" aria-label="Navigation mobile">
-          <NavLink to="/" end><UtensilsCrossed aria-hidden="true" /><span>Menu</span></NavLink>
+          <NavLink to="/menu"><UtensilsCrossed aria-hidden="true" /><span>Menu</span></NavLink>
           <NavLink to="/orders"><Package aria-hidden="true" /><span>Commandes</span></NavLink>
           <NavLink to="/panier">
             <span className="tabbar-icon">

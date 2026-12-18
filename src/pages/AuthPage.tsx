@@ -78,7 +78,7 @@ export function AuthPage() {
 
       <main className="auth-main" id="contenu">
         <div className="auth-top">
-          <Link to="/" className="back-link"><ArrowLeft aria-hidden="true" /> Retour au menu</Link>
+          <Link to="/menu" className="back-link"><ArrowLeft aria-hidden="true" /> Retour au menu</Link>
           <span className="auth-top-logo"><Logo /></span>
         </div>
 

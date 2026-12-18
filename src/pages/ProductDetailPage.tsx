@@ -46,9 +46,9 @@ export function ProductDetailPage() {
     <>
       <Header />
       <main id="contenu" className="container page product-page">
-        <Link className="back-link" to="/#menu"><ArrowLeft aria-hidden="true" /> Retour au menu</Link>
+        <Link className="back-link" to="/menu"><ArrowLeft aria-hidden="true" /> Retour au menu</Link>
         {error ? (
-          <EmptyState icon={ShoppingBag} title={error} action={<Link className="button primary" to="/">Voir le menu</Link>}>
+          <EmptyState icon={ShoppingBag} title={error} action={<Link className="button primary" to="/menu">Voir le menu</Link>}>
             Ce plat n’est peut-être plus disponible aujourd’hui.
           </EmptyState>
         ) : !product ? (

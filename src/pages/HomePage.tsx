@@ -1,5 +1,4 @@
-import { ChefHat, Clock3, MapPin, Search, ShoppingBag, Store, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChefHat, Clock3, MapPin, ShoppingBag, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroFood from "../assets/hero-food-v2.webp";
 import { CartBar } from "../components/CartBar";
@@ -8,41 +7,14 @@ import { Header } from "../components/Header";
 import { ProductCard } from "../components/ProductCard";
 import { Alert, EmptyState, Skeleton } from "../components/ui";
 import { useAuth } from "../contexts/AuthContext";
-import { api } from "../lib/api";
-import type { Category, StoreStatus } from "../lib/types";
+import type { StoreStatus } from "../lib/types";
+import { pickFeatured, useCatalog } from "../lib/useCatalog";
 
 export function HomePage() {
   const { user } = useAuth();
-  const [catalog, setCatalog] = useState<Category[]>([]);
-  const [store, setStore] = useState<StoreStatus | null>(null);
-  const [active, setActive] = useState("all");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    Promise.all([api<Category[]>("/catalog"), api<StoreStatus>("/store/status")])
-      .then(([categories, status]) => {
-        setCatalog(categories.filter((category) => category.products.length > 0));
-        setStore(status);
-      })
-      .catch(() => setError("Le menu n’a pas pu être chargé. Vérifiez votre connexion puis rechargez la page."))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const sections = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    return catalog
-      .filter((category) => active === "all" || category.id === active)
-      .map((category) => ({
-        ...category,
-        products: search
-          ? category.products.filter((product) => `${product.name} ${product.description ?? ""}`.toLowerCase().includes(search))
-          : category.products,
-      }))
-      .filter((category) => category.products.length > 0);
-  }, [catalog, active, query]);
-
+  const { catalog, store, loading, error } = useCatalog();
+  const featured = pickFeatured(catalog, 3);
+  const total = catalog.reduce((sum, category) => sum + category.products.length, 0);
   const orderable = Boolean(store?.isOpen);
 
   return (
@@ -55,7 +27,7 @@ export function HomePage() {
             <h1>La cuisine de la maison, <span className="hl">livrée chez vous.</span></h1>
             <p>Des plats généreux préparés à la commande à Douala, suivis en direct jusqu’à votre porte.</p>
             <div className="hero-actions">
-              <a href="#menu" className="button primary lg">Voir le menu</a>
+              <Link to="/menu" className="button primary lg">Voir le menu</Link>
               {user && <Link to="/orders" className="button secondary lg">Mes commandes</Link>}
             </div>
           </div>
@@ -71,17 +43,15 @@ export function HomePage() {
           </figure>
         </section>
 
-        <section className="menu container" id="menu" aria-labelledby="menu-title">
-          <div className="menu-head">
-            <div>
-              <h2 id="menu-title">Le menu du moment</h2>
-              <p>Tout ce qui est affiché est réellement disponible aujourd’hui.</p>
-            </div>
-            <div className="search-field">
-              <Search aria-hidden="true" />
-              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un plat" aria-label="Rechercher un plat" />
-              {query && <button type="button" onClick={() => setQuery("")} aria-label="Effacer la recherche"><X /></button>}
-            </div>
+        <section className="featured container" aria-labelledby="featured-title">
+          <div className="featured-head">
+            <h2 id="featured-title">À la carte aujourd’hui</h2>
+            {total > 0 && (
+              <Link to="/menu" className="see-all">
+                Voir tout<span className="see-all-count"> ({total})</span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           {store && !store.isOpen && (
@@ -91,41 +61,25 @@ export function HomePage() {
           )}
           {error && <Alert tone="danger">{error}</Alert>}
 
-          {catalog.length > 1 && (
-            <div className="chips-bar">
-              <div className="chips" role="tablist" aria-label="Catégories">
-                <button type="button" role="tab" aria-selected={active === "all"} className="chip" onClick={() => setActive("all")}>Tout</button>
-                {catalog.map((category) => (
-                  <button key={category.id} type="button" role="tab" aria-selected={active === category.id} className="chip" onClick={() => setActive(category.id)}>
-                    {category.name}
-                    <span className="chip-count">{category.products.length}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {loading ? (
             <div className="product-grid">
-              {[1, 2, 3, 4].map((item) => <Skeleton key={item} className="product-card-skeleton" />)}
+              {[1, 2, 3].map((item) => <Skeleton key={item} className="product-card-skeleton" />)}
             </div>
-          ) : !error && catalog.length === 0 ? (
+          ) : !error && featured.length === 0 ? (
             <EmptyState icon={ShoppingBag} title="Le prochain menu se prépare">
               Aucun plat n’est disponible pour l’instant. Revenez un peu plus tard.
             </EmptyState>
-          ) : sections.length === 0 && !error ? (
-            <EmptyState icon={Search} title="Aucun plat ne correspond" action={<button type="button" className="button secondary" onClick={() => { setQuery(""); setActive("all"); }}>Tout afficher</button>}>
-              Essayez un autre mot ou une autre catégorie.
-            </EmptyState>
           ) : (
-            sections.map((category) => (
-              <section key={category.id} className="menu-section" aria-labelledby={`cat-${category.id}`}>
-                <h3 id={`cat-${category.id}`} className="menu-section-title">{category.name}</h3>
-                <div className="product-grid">
-                  {category.products.map((product) => <ProductCard key={product.id} product={product} orderable={orderable} />)}
-                </div>
-              </section>
-            ))
+            <div className="product-grid">
+              {featured.map((product) => <ProductCard key={product.id} product={product} orderable={orderable} />)}
+            </div>
+          )}
+
+          {total > featured.length && (
+            <Link to="/menu" className="button secondary lg featured-more">
+              Voir tout le menu
+              <ArrowRight aria-hidden="true" />
+            </Link>
           )}
         </section>
 

@@ -21,7 +21,7 @@ export function CartPage() {
     <>
       <Header />
       <main id="contenu" className="container page cart-page">
-        <Link to="/" className="back-link"><ArrowLeft aria-hidden="true" /> Continuer mes achats</Link>
+        <Link to="/menu" className="back-link"><ArrowLeft aria-hidden="true" /> Continuer mes achats</Link>
         <PageHeader
           title="Mon panier"
           description={lines.length ? `${count} article${count > 1 ? "s" : ""} sélectionné${count > 1 ? "s" : ""}` : undefined}
@@ -29,7 +29,7 @@ export function CartPage() {
         />
 
         {!lines.length ? (
-          <EmptyState icon={ShoppingBag} title="Votre panier est vide" action={<Link className="button primary" to="/">Découvrir le menu</Link>}>
+          <EmptyState icon={ShoppingBag} title="Votre panier est vide" action={<Link className="button primary" to="/menu">Découvrir le menu</Link>}>
             Ajoutez les plats qui vous font envie, ils apparaîtront ici.
           </EmptyState>
         ) : (

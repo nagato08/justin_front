@@ -8,7 +8,7 @@ export function NotFoundPage() {
     <>
       <Header />
       <main id="contenu" className="container page narrow">
-        <EmptyState icon={Compass} title="Cette page n’existe pas" action={<Link className="button primary" to="/">Retour au menu</Link>}>
+        <EmptyState icon={Compass} title="Cette page n’existe pas" action={<Link className="button primary" to="/menu">Retour au menu</Link>}>
           Le lien est peut-être incomplet, ou la page a été déplacée.
         </EmptyState>
       </main>
